@@ -51,7 +51,8 @@ gh issue view <n> -R BoP-haeger/meme-generator-kata
 - **Titel:** `F<n> <Upstream-Titel ohne führendes "F<n>">` — also den Upstream-Titel 1:1
   übernehmen (der trägt die F-Nummer bereits).
 - **Body:** exakt die Vorlage aus `docs/agents/ticket-workflow.md`, mit `<n>` und `<x>` ersetzt.
-  Die drei Abschnitte bleiben auf ihren Platzhaltern.
+  Alle vier Abschnitte (Fachlicher Plan, Technischer Plan, Tasks, Review) bleiben auf ihren
+  Platzhaltern.
 - **Labels:** `stage/1-intake` und `prio/<x>`.
 
 ```sh

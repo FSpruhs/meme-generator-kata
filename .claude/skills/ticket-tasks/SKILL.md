@@ -16,11 +16,11 @@ Lies zuerst `docs/agents/ticket-workflow.md`.
 ### 1. Kontext laden
 
 - Unser Ticket lesen: `gh issue view <nr> --json number,title,body,labels`.
-- Eingabe sind **fachlicher Plan + technischer Plan** im Body. Fehlt der technische Plan
-  (Stufe < `stage/3-techplan`), dem Nutzer sagen, dass erst `/ticket-techplan <nr>` laufen muss,
-  und stoppen.
-- Ist die Stufe schon `stage/4-bereit`: auf vorhandene Tasks hinweisen und fragen, ob neu
-  erstellt werden soll.
+- **Strikte Label-Vorbedingung** (siehe `docs/agents/ticket-workflow.md`): Die aktuelle Stufe
+  muss **exakt `stage/3-techplan`** sein. Ist sie es nicht, **tu nichts** — kein Subagent, keine
+  Änderung. Melde das erwartete (`stage/3-techplan`) und das aktuelle Label und weise darauf hin,
+  dass der Mensch das Label von Hand setzen muss, um abzuweichen. Dann stoppen.
+- Eingabe sind **fachlicher Plan + technischer Plan** im Body.
 
 ### 2. Zerlegung in einem Subagenten
 
@@ -68,7 +68,7 @@ gh issue edit <nr> --remove-label "stage/3-techplan" --add-label "stage/4-bereit
 ### 5. Melden
 
 Die Tasks als nummerierte Liste zusammenfassen und darauf hinweisen, dass das Ticket damit
-**bereit zur Umsetzung** ist (Ende von Teil 1).
+**bereit zum Review** ist. Nächster Schritt: `/ticket-review <nr>`.
 
 ## Hinweise
 

@@ -18,8 +18,10 @@ Lies zuerst `docs/agents/ticket-workflow.md`.
 - Unser Ticket lesen: `gh issue view <nr> --json number,title,body,labels`.
 - Aus dem Body die Upstream-Nummer (Marker-Zeile) holen und den Upstream lesen:
   `gh issue view <n> -R BoP-haeger/meme-generator-kata`.
-- Prüfen, dass die aktuelle Stufe `stage/1-intake` ist. Ist sie weiter, dem Nutzer sagen, dass
-  der fachliche Plan schon existiert, und fragen, ob überschrieben werden soll.
+- **Strikte Label-Vorbedingung** (siehe `docs/agents/ticket-workflow.md`): Die aktuelle Stufe
+  muss **exakt `stage/1-intake`** sein. Ist sie es nicht, **tu nichts** — kein Subagent, keine
+  Änderung. Melde das erwartete (`stage/1-intake`) und das aktuelle Label und weise darauf hin,
+  dass der Mensch das Label von Hand setzen muss, um abzuweichen. Dann stoppen.
 
 ### 2. Fachliche Prüfung in einem Subagenten
 

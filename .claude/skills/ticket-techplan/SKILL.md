@@ -16,10 +16,11 @@ Lies zuerst `docs/agents/ticket-workflow.md`.
 ### 1. Kontext laden
 
 - Unser Ticket lesen: `gh issue view <nr> --json number,title,body,labels`.
-- Der **fachliche Plan** im Body ist die Eingabe. Fehlt er (Stufe noch `stage/1-intake`), dem
-  Nutzer sagen, dass erst `/ticket-fachplan <nr>` laufen muss, und stoppen.
-- Ist die Stufe schon `stage/3-techplan` oder weiter: auf vorhandenen technischen Plan hinweisen
-  und fragen, ob überschrieben werden soll.
+- **Strikte Label-Vorbedingung** (siehe `docs/agents/ticket-workflow.md`): Die aktuelle Stufe
+  muss **exakt `stage/2-fachplan`** sein. Ist sie es nicht, **tu nichts** — kein Subagent, keine
+  Änderung. Melde das erwartete (`stage/2-fachplan`) und das aktuelle Label und weise darauf hin,
+  dass der Mensch das Label von Hand setzen muss, um abzuweichen. Dann stoppen.
+- Der **fachliche Plan** im Body ist die Eingabe für den Subagenten.
 
 ### 2. Technische Prüfung in einem Subagenten
 
