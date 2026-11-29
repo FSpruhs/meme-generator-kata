@@ -6,11 +6,11 @@ the current implementation.
 """
 
 import io
+from pathlib import Path
 
 import httpx
 from PIL import Image
 from playwright.sync_api import Page, expect
-from pathlib import Path
 
 # A ~150-character caption made of ordinary words. It does not fit on one line, so the meme
 # must wrap it over several lines and still show every word, legibly and uncut.

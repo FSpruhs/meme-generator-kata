@@ -58,13 +58,32 @@ def fit_caption(text: str, image_width: int, image_height: int, measure: Measure
         return Layout(initial_font_size(image_height), [])
     max_width = image_width * MAX_WIDTH_FRACTION
     max_height = image_height * MAX_HEIGHT_FRACTION
+    # An unbreakable single word cannot wrap onto the next line, so it is not
+    # enough that it fits the (possibly very wide) image width: it is bounded by
+    # the shorter image dimension, so a lone word stays legible regardless of
+    # aspect ratio and "too wide to fit at all" stays reachable (-> None, i.e.
+    # CaptionTooLong) instead of silently rendering an over-wide word. On a
+    # square image this is identical to ``max_width``.
+    word_max_width = min(image_width, image_height) * MAX_WIDTH_FRACTION
     floor = min_font_size(image_height)
     size = initial_font_size(image_height)
     while size >= floor:
         lines = wrap(text, size, max_width, measure)
-        widest = max(measure(line, size)[0] for line in lines)
         block_height = measure("\n".join(lines), size)[1]
-        if widest <= max_width and block_height <= max_height:
+        widths_fit = _lines_fit(lines, size, max_width, word_max_width, measure)
+        if widths_fit and block_height <= max_height:
             return Layout(size, lines)
         size -= 1
     return None
+
+
+def _lines_fit(
+    lines: list[str], size: int, max_width: float, word_max_width: float, measure: Measure
+) -> bool:
+    """Every line fits its width budget: a lone (unbreakable) word is held to
+    the stricter ``word_max_width``, a wrapped multi-word line to ``max_width``."""
+    for line in lines:
+        budget = word_max_width if len(line.split()) == 1 else max_width
+        if measure(line, size)[0] > budget:
+            return False
+    return True
