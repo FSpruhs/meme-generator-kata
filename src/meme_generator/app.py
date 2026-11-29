@@ -10,7 +10,7 @@ from PIL import Image, UnidentifiedImageError
 from starlette.formparsers import MultiPartParser
 
 from meme_generator.limits import MULTIPART_SPOOL_BYTES
-from meme_generator.rendering import load_font, render_caption
+from meme_generator.rendering import CaptionTooLong, load_font, render_caption
 
 MultiPartParser.spool_max_size = MULTIPART_SPOOL_BYTES
 INDEX_HTML = Path(__file__).with_name("index.html")
@@ -65,7 +65,14 @@ def create_app() -> FastAPI:
             return _error(415, "unsupported_image", "The image could not be read.")
         if source.format != "JPEG":
             return _error(415, "unsupported_image", "Only JPEG is supported so far.")
-        meme = render_caption(source.convert("RGB"), top, bottom)
+        try:
+            meme = render_caption(source.convert("RGB"), top, bottom)
+        except CaptionTooLong:
+            return _error(
+                422,
+                "caption_too_long",
+                "The caption is too long to fit on the image. Please shorten it.",
+            )
         out = io.BytesIO()
         meme.save(out, format="JPEG", quality=90)
         return Response(out.getvalue(), media_type="image/jpeg")
