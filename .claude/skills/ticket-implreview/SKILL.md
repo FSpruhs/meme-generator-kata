@@ -52,6 +52,16 @@ Arbeitsverzeichnis. Auftrag:
     `gh issue edit <nr> --remove-label "stage/9-impl-review" --add-label "stage/5-ready"`.
   - Melden: zurück an Implementer — nächster Schritt `/ticket-implement <nr>`.
 
+### 4. Board-Spalte
+
+- **ZUFRIEDEN** (→ `stage/10-in-review`): Spalte wechselt In progress → **In review** — Spalte auf
+  In review setzen.
+- **UNZUFRIEDEN** (→ `stage/5-ready`): Spalte wechselt In progress → **Ready** — Spalte auf Ready
+  setzen.
+
+Beides gemäß Doc-Abschnitt „Board-Spalte mitziehen". Fehlt der `project`-Scope: melden, Spalte
+unverändert lassen.
+
 ## Hinweise
 
 - Reviewer schreibt keinen Code; er bewertet und notiert.

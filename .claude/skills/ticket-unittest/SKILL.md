@@ -44,6 +44,12 @@ Arbeitsverzeichnis. Auftrag:
   - Handback: `gh issue edit <nr> --remove-label "stage/7-unit" --add-label "stage/5-ready"`.
   - Melden: rot, zurück an Implementer — nächster Schritt `/ticket-implement <nr>`.
 
+### 4. Board-Spalte
+
+- **GRÜN** (→ `stage/8-e2e`): bleibt **In progress** — nichts tun.
+- **ROT** (→ `stage/5-ready`): Spalte wechselt In progress → **Ready** — Spalte auf Ready setzen
+  (siehe Doc-Abschnitt „Board-Spalte mitziehen"). Fehlt der `project`-Scope: melden, Spalte lassen.
+
 ## Hinweise
 
 - Nur Unit-Tests (ohne Server/Browser), die in `tests/` leben. E2E macht `ticket-e2e`.

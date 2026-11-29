@@ -47,6 +47,12 @@ Subagenten einmalig ausführen.
   - Handback: `gh issue edit <nr> --remove-label "stage/8-e2e" --add-label "stage/5-ready"`.
   - Melden: rot, zurück an Implementer — nächster Schritt `/ticket-implement <nr>`.
 
+### 4. Board-Spalte
+
+- **GRÜN** (→ `stage/9-impl-review`): bleibt **In progress** — nichts tun.
+- **ROT** (→ `stage/5-ready`): Spalte wechselt In progress → **Ready** — Spalte auf Ready setzen
+  (siehe Doc-Abschnitt „Board-Spalte mitziehen"). Fehlt der `project`-Scope: melden, Spalte lassen.
+
 ## Hinweise
 
 - E2E-Tests leben in `e2e/` und laufen gegen einen echten Server (HTTP/Browser).

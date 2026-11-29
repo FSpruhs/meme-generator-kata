@@ -60,6 +60,18 @@ gh issue create --title "<titel>" --body-file <tmp.md> \
   --label "stage/1-intake" --label "prio/<x>"
 ```
 
+### 5b. Auf das Board setzen (Spalte Backlog)
+
+Das neue Issue dem Projekt hinzufügen und auf **Backlog** setzen (siehe Doc-Abschnitt
+„Board-Spalte mitziehen"):
+
+```sh
+gh project item-add 5 --owner FSpruhs --url <issue-url>
+```
+
+Dann die Item-ID holen und die Spalte auf Backlog (`f75ad846`) setzen. Fehlt der `project`-Scope:
+melden, Schritt überspringen — das Label `stage/1-intake` bleibt Quelle der Wahrheit.
+
 ### 6. Melden
 
 Dem Nutzer die neue Issue-URL und -Nummer nennen und sagen, dass als Nächstes

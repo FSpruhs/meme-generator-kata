@@ -38,6 +38,12 @@ Lies zuerst `docs/agents/ticket-workflow.md` (besonders „Teil 2: Implementieru
 gh issue edit <nr> --remove-label "stage/5-ready" --add-label "stage/6-in-arbeit"
 ```
 
+**Board-Spalte:** Das Label geht **immer** `5-ready` → `6-in-arbeit`, die Spalte also **immer**
+Ready → **In progress** — auch bei Nacharbeit (die kam gerade von Ready zurück). Spalte auf
+In progress setzen (siehe Doc-Abschnitt „Board-Spalte mitziehen"). Die „erster Lauf vs.
+Nacharbeit"-Unterscheidung oben betrifft nur den **Worktree**, nicht Label/Spalte. Fehlt der
+`project`-Scope: melden, Spalte unverändert lassen, Workflow fortsetzen.
+
 ### 4. Implementieren (Subagent, im Worktree)
 
 Starte einen Subagenten (Task-Tool, `general-purpose`), dessen Arbeitsverzeichnis der **Worktree**

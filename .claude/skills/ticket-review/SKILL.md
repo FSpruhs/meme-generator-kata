@@ -80,6 +80,10 @@ gh issue edit <nr> --body-file <tmp.md>
   gh issue edit <nr> --remove-label "stage/4-bereit" --add-label "stage/4-nacharbeit"
   ```
 
+**Board-Spalte:** Bei **FREIGABE** wechselt die Spalte Backlog → **Ready** — Spalte auf Ready setzen
+(siehe Doc-Abschnitt „Board-Spalte mitziehen"). Bei NACHARBEIT bleibt sie Backlog (nichts tun).
+Fehlt der `project`-Scope: melden, Spalte unverändert lassen.
+
 ### 5. Melden
 
 - Bei Freigabe: melden, dass das Ticket **freigegeben** (Ready) ist — Ende von Teil 1.

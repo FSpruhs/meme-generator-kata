@@ -86,6 +86,49 @@ gh issue edit <nr> --remove-label "stage/1-intake" --add-label "stage/2-fachplan
 
 Prio-Labels: `prio/1`–`prio/4`.
 
+## Board-Spalte mitziehen
+
+Zusätzlich zum Label spiegelt jeder Stufenwechsel die **Board-Spalte** (GitHub-Projects-„Status"-Feld)
+des Tickets. Das Board hat fünf grobe Spalten; die elf Stufen werden darauf abgebildet:
+
+| Board-Spalte | `stage/*`-Labels |
+| ------------ | ---------------- |
+| **Backlog** | `1-intake`, `2-fachplan`, `3-techplan`, `4-bereit`, `4-nacharbeit` |
+| **Ready** | `5-ready` |
+| **In progress** | `6-in-arbeit`, `7-unit`, `8-e2e`, `9-impl-review` |
+| **In review** | `10-in-review`, `11-pr-offen` |
+| **Done** | — (erst nach Merge durch den Menschen) |
+
+Setzt ein Schritt ein neues Label, setzt er — **nur wenn sich die Spalte dadurch ändert** — auch das
+Status-Feld. Die dafür nötigen IDs (stabil für dieses Board, Projekt
+`@FSpruhs's meme-generator`):
+
+| Zweck | ID |
+| ----- | -- |
+| Projekt (`--project-id` / Nr. `5`, Owner `FSpruhs`) | `PVT_kwHOBF-A8M4Bts7L` |
+| Status-Feld (`--field-id`) | `PVTSSF_lAHOBF-A8M4Bts7Lzhr1Gdc` |
+| Option Backlog | `f75ad846` |
+| Option Ready | `61e4505c` |
+| Option In progress | `47fc9ee4` |
+| Option In review | `df73e18b` |
+| Option Done | `98236657` |
+
+Die Item-ID (karten-, nicht issue-bezogen) hängt vom Ticket ab und wird zur Laufzeit geholt:
+
+```sh
+# Item-ID der Karte zu Issue <nr> finden:
+gh project item-list 5 --owner FSpruhs --format json \
+  | python3 -c "import sys,json;print(next(i['id'] for i in json.load(sys.stdin)['items'] if i.get('content',{}).get('number')==<nr>))"
+
+# Spalte setzen (Beispiel: In progress):
+gh project item-edit --id <ITEM_ID> --project-id PVT_kwHOBF-A8M4Bts7L \
+  --field-id PVTSSF_lAHOBF-A8M4Bts7Lzhr1Gdc --single-select-option-id 47fc9ee4
+```
+
+Voraussetzung: der `gh`-Token braucht den `project`-Scope (`gh auth refresh -s project --hostname github.com`).
+Fehlt er, meldet das Skill das und lässt die Spalte unverändert — die Labels bleiben Quelle der
+Wahrheit, die Spalte ist nur Spiegel.
+
 ## Strikte Label-Vorbedingung (gilt für ALLE Schritt-Skills)
 
 Jeder Schritt hat genau **ein erwartetes Eingangs-Label**. Trägt das Ticket dieses Label nicht
