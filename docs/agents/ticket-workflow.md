@@ -1,7 +1,44 @@
-# Ticket-Workflow (Teil 1: Ticket vorbereiten)
+# Ticket-Workflow
 
-Gemeinsame Konfiguration für die Schritt-Skills `ticket-pull`, `ticket-fachplan`,
-`ticket-techplan`, `ticket-tasks`, `ticket-review`. Jedes Skill liest diese Datei zuerst.
+Gemeinsame Konfiguration für alle Schritt-Skills. Jedes Skill liest diese Datei zuerst.
+
+- **Teil 1 (Ticket vorbereiten):** `ticket-pull`, `ticket-fachplan`, `ticket-techplan`,
+  `ticket-tasks`, `ticket-review`.
+- **Teil 2 (Implementierung):** `ticket-implement`, `ticket-unittest`, `ticket-e2e`,
+  `ticket-implreview`, `ticket-pr`.
+
+## Überblick
+
+Durchgezogen = Vorwärtspfad (Kantenbeschriftung = auslösendes Skill). Gestrichelt = Handback:
+rote Tests / unzufriedener Review zurück auf `stage/5-ready`, bzw. die **manuelle** Nacharbeit aus
+`stage/4-nacharbeit` (nur der Mensch setzt dort das Label zurück).
+
+```mermaid
+flowchart TD
+    up([Upstream-Ticket F1–F10]) -->|ticket-pull| s1[stage/1-intake]
+
+    subgraph T1 [Teil 1 · Ticket vorbereiten]
+        s1 -->|ticket-fachplan| s2[stage/2-fachplan]
+        s2 -->|ticket-techplan| s3[stage/3-techplan]
+        s3 -->|ticket-tasks| s4[stage/4-bereit]
+        s4 -->|"ticket-review: Freigabe"| s5[stage/5-ready]
+        s4 -->|"ticket-review: Ablehnung"| nach[stage/4-nacharbeit]
+    end
+
+    subgraph T2 [Teil 2 · Implementierung]
+        s5 -->|"ticket-implement: Start"| s6[stage/6-in-arbeit]
+        s6 -->|"ticket-implement: fertig"| s7[stage/7-unit]
+        s7 -->|"ticket-unittest: grün"| s8[stage/8-e2e]
+        s8 -->|"ticket-e2e: grün"| s9[stage/9-impl-review]
+        s9 -->|"ticket-implreview: zufrieden"| s10[stage/10-in-review]
+        s10 -->|ticket-pr| s11([stage/11-pr-offen · PR offen])
+    end
+
+    nach -.->|"Mensch setzt Label zurück (z. B. 2/3/4)"| s2
+    s7 -.->|"Unit rot"| s5
+    s8 -.->|"E2E rot"| s5
+    s9 -.->|"unzufrieden"| s5
+```
 
 ## Die zwei Repos
 
@@ -31,6 +68,15 @@ das die Upstream-Prio durchreicht und bleibt.
 | Plan vollständig, bereit zum Review | `stage/4-bereit` | `ticket-tasks` |
 | Review bestanden, freigegeben (Ready) | `stage/5-ready` | `ticket-review` (Freigabe) |
 | Review verlangt Nacharbeit | `stage/4-nacharbeit` | `ticket-review` (Ablehnung) |
+| **Teil 2** — Implementierung läuft (in progress) | `stage/6-in-arbeit` | `ticket-implement` (Start) |
+| Unit-Tests ausstehend | `stage/7-unit` | `ticket-implement` (fertig) |
+| E2E-Tests ausstehend (Unit grün) | `stage/8-e2e` | `ticket-unittest` (grün) |
+| Implementierungs-Review ausstehend (Tests grün) | `stage/9-impl-review` | `ticket-e2e` (grün) |
+| Impl-Review bestanden, an PR-Schreiber | `stage/10-in-review` | `ticket-implreview` (zufrieden) |
+| PR erstellt (Endzustand) | `stage/11-pr-offen` | `ticket-pr` |
+
+`stage/5-ready` ist Doppelzustand: Einstieg in Teil 2 **und** Handback-Ziel — jeder Tester/Reviewer
+setzt es bei Rot/Unzufriedenheit zurück, der Implementer übernimmt von dort erneut.
 
 Stufenwechsel = altes `stage/*`-Label entfernen, neues setzen:
 
@@ -60,6 +106,11 @@ ausschließlich der Mensch über das Label. So bleibt der Ablauf streng an der L
 | `ticket-techplan` | `stage/2-fachplan` | `stage/3-techplan` |
 | `ticket-tasks` | `stage/3-techplan` | `stage/4-bereit` |
 | `ticket-review` | `stage/4-bereit` | `stage/5-ready` (Freigabe) · `stage/4-nacharbeit` (Nacharbeit) |
+| `ticket-implement` | `stage/5-ready` | `stage/6-in-arbeit` (Start) → `stage/7-unit` (fertig) |
+| `ticket-unittest` | `stage/7-unit` | `stage/8-e2e` (grün) · `stage/5-ready` (rot) |
+| `ticket-e2e` | `stage/8-e2e` | `stage/9-impl-review` (grün) · `stage/5-ready` (rot) |
+| `ticket-implreview` | `stage/9-impl-review` | `stage/10-in-review` (zufrieden) · `stage/5-ready` (unzufrieden) |
+| `ticket-pr` | `stage/10-in-review` | `stage/11-pr-offen` |
 
 Aus `stage/4-nacharbeit` geht es nur weiter, wenn der Mensch das Label von Hand auf die Stufe
 zurücksetzt, deren Schritt er wiederholen will (z. B. `stage/2-fachplan`, um den fachlichen Plan
@@ -94,6 +145,65 @@ _(ausstehend — `/ticket-review <nr>`)_
 
 Die Zeile `**Upstream:** …#<n>` ist zugleich der **Dedup-Marker**: bevor `ticket-pull` ein
 neues Ticket anlegt, prüft es, ob bereits ein Issue mit diesem Marker existiert.
+
+## Teil 2: Implementierung
+
+Teil 2 beginnt am freigegebenen Ticket (`stage/5-ready`) und führt es über Implementierung,
+Unit- und E2E-Tests, Implementierungs-Review bis zum PR. Fünf diskrete, einzeln ausgelöste
+Rollen (`ticket-implement`, `ticket-unittest`, `ticket-e2e`, `ticket-implreview`, `ticket-pr`),
+jede mit strikter Label-Vorbedingung. Die Schleife (rote Tests / unzufriedener Review) läuft über
+Labels zurück auf `stage/5-ready`.
+
+### Worktree
+
+- Der **erste** `ticket-implement`-Lauf legt den Arbeitsplatz an: `main` aktualisieren
+  (`git checkout main && git pull --ff-only`), dann `git worktree add` in
+  `../meme-generator-kata-fabi-worktrees/ticket-<nr>` mit neuem Branch `ticket-<nr>-<slug>`
+  (slug aus dem Titel, z. B. `ticket-1-f3-lange-captions`).
+- Branch und Worktree-Pfad werden im Body-Abschnitt `## Umsetzung` festgehalten.
+- **Alle** Folge-Rollen (Tester, Reviewer, PR) arbeiten in genau diesem Worktree.
+- Spätere `ticket-implement`-Läufe (Nacharbeit) erkennen den vorhandenen `## Umsetzung`-Eintrag
+  und arbeiten im **bestehenden** Worktree weiter — **kein** erneutes main-Update, **kein** neuer
+  Worktree.
+
+### Der Abschnitt `## Umsetzung`
+
+`ticket-implement` ergänzt den Body (nach `## Review`) einmalig um:
+
+```markdown
+## Umsetzung
+
+**Branch:** `ticket-<nr>-<slug>`
+**Worktree:** `../meme-generator-kata-fabi-worktrees/ticket-<nr>`
+
+### Verlauf
+
+- <Rolle>: <Ergebnis in einem Satz> (<Link zum Detail-Kommentar, falls vorhanden>)
+```
+
+Jede Teil-2-Rolle hängt **eine** Zeile an `### Verlauf` an. Das Verlauf-Log bleibt knapp.
+
+### Detail-Kommentare
+
+Ausführliche Befunde gehören als **Issue-Kommentar** ans Ticket (nicht in den Body):
+
+- Tester bei **Rot**: welche Tests scheitern und warum (relevante Ausgabe, gekürzt).
+- Impl-Reviewer bei **Unzufriedenheit**: konkrete, umsetzbare Mängel.
+
+Jeder Kommentar beginnt mit dem Disclaimer. Die Verlauf-Zeile verweist auf den Kommentar.
+
+### Tester-Grundregel
+
+Unit- und E2E-Tester schreiben Tests **nach dem erwarteten Verhalten** (Akzeptanzkriterien aus dem
+fachlichen Plan), **nicht** nach der vorhandenen Implementierung. Ein Test, der nur das abbildet,
+was der Code zufällig tut, ist wertlos. Rote Tests → Handback an den Implementer, nicht Test
+„anpassen, bis grün".
+
+### Code-Qualitäts-Gates (Impl-Reviewer)
+
+Verbindlich grün, sonst Handback: `uv run ruff check .`, `uv run ruff format --check .`,
+`uv run pyright`. Zusätzlich: fachliche Abdeckung aller Akzeptanzkriterien und allgemeine
+Best-Practice-Beurteilung.
 
 ## Konventionen
 
