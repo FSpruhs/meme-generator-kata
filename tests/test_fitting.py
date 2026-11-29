@@ -141,6 +141,55 @@ def test_60_char_single_word_is_never_truncated() -> None:
     assert layout is None or layout.lines == [word]
 
 
+# --- landscape images: lone word bounded by the shorter dimension ------------
+#
+# On a landscape image (wider than tall) an unbreakable single word must be held
+# to the *shorter* (height) dimension, not the generous width. Otherwise an
+# over-wide word would slip through geometrically on a wide canvas and get
+# rendered instead of being reported as "too long" (None / CaptionTooLong).
+
+
+def test_oversized_lone_word_on_landscape_is_rejected() -> None:
+    measure = make_measure()
+    # 800x600 landscape. At the 20 px floor the fake makes a 60-char word
+    # 60 * 20 * 0.5 = 600 wide. That is <= the width budget (800 * 0.9 = 720),
+    # so a width-only check would have let it through -- but it is wider than the
+    # shorter-dimension budget (600 * 0.9 = 540), so it must be rejected.
+    assert min_font_size(600) == 20
+    assert initial_font_size(600) == 60
+    layout = fit_caption("A" * 60, 800, 600, measure)
+    assert layout is None
+
+
+def test_fitting_lone_word_on_landscape_gets_a_layout() -> None:
+    measure = make_measure()
+    # Same landscape canvas, but a shorter word that stays within the
+    # shorter-dimension budget. At size 27: 40 * 27 * 0.5 = 540 == budget, so it
+    # fits after shrinking and comes back whole on its own line.
+    word = "A" * 40
+    layout = fit_caption(word, 800, 600, measure)
+    assert layout is not None
+    assert layout.lines == [word]
+    word_budget = min(800, 600) * MAX_WIDTH_FRACTION
+    assert measure(layout.lines[0], layout.font_size)[0] <= word_budget
+
+
+def test_lone_word_bounded_by_height_not_width_on_landscape() -> None:
+    measure = make_measure()
+    # A word that is small enough for the width budget at the floor but too wide
+    # for the shorter dimension is rejected; shrinking the canvas' *width* alone
+    # (keeping it landscape) does not rescue it, because the height bound bites.
+    text = "A" * 60
+    max_width = 800 * MAX_WIDTH_FRACTION
+    word_budget = min(800, 600) * MAX_WIDTH_FRACTION
+    floor = min_font_size(600)
+    # Width-only check would have passed at the floor...
+    assert measure(text, floor)[0] <= max_width
+    # ...but the shorter-dimension budget is exceeded, so no layout is produced.
+    assert measure(text, floor)[0] > word_budget
+    assert fit_caption(text, 800, 600, measure) is None
+
+
 # --- the wrap() helper directly ----------------------------------------------
 
 
