@@ -38,6 +38,16 @@ def test_meme_without_caption_is_400(client: httpx.Client) -> None:
     assert response.json()["error"] == "caption_missing"
 
 
+def test_caption_too_long_is_422(client: httpx.Client) -> None:
+    response = client.post(
+        "/memes",
+        files={"image": ("a.jpg", jpeg_bytes())},
+        data={"top_text": "X" * 300},
+    )
+    assert response.status_code == 422
+    assert response.json()["error"] == "caption_too_long"
+
+
 @pytest.fixture
 def docs_off_client(monkeypatch: pytest.MonkeyPatch) -> Iterator[httpx.Client]:
     monkeypatch.setenv("MEME_DOCS_ENABLED", "false")
